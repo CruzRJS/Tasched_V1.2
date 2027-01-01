@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#DC4C3E" />
+  <meta name="description" content="Write My Tasks — a sticky-note task manager and drag-and-resize timeline scheduler." />
+  <title>Write My Tasks</title>
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Main Application Shell (blurred smoothly when any modal opens) -->
+  <div id="appShell" class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <button class="brand-btn" id="brandBtn" title="Write My Tasks" aria-label="Write My Tasks Home">
+          <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="var(--accent)" />
+            <path d="M21 22c4 3.4 1.2 9-4 7.2-3.5-1.2-2.7-5.6.5-5.3 4.6.4 8.7 4 11 9.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2.4 2.6" opacity="0.72"/>
+            <path d="M8.5 10.5L31.5 16l-8.8 3.6L19.4 26l-1.9-6.6L8.5 10.5z" fill="#fff"/>
+            <path d="M8.5 10.5l14.2 9.1L19.4 26l-1.9-6.6L8.5 10.5z" fill="rgba(220,76,62,0.2)"/>
+          </svg>
+          <span class="sidebar-brand-text">Write my tasks</span>
+        </button>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="tasks" id="navTasks" aria-current="page" title="Tasks (1)">
+            <span class="nav-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Tasks</span>
+            <span class="nav-badge" id="tasksBadge" hidden>0</span>
+          </button>
+
+          <button class="nav-item" data-tab="schedule" id="navSchedule" title="Schedule (2)">
+            <span class="nav-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="3"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <path d="M12 14.5l1.1 1.1 2.4-2.4" stroke-width="1.8"/>
+              </svg>
+            </span>
+            <span class="nav-label">Schedule</span>
+          </button>
+
+          <button class="nav-item" data-tab="overview" id="navOverview" title="Overview — View only (3)">
+            <span class="nav-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
+            <span class="nav-label">Overview</span>
+          </button>
+          <button class="nav-item" data-tab="progress" id="navProgress" title="Progress">
+            <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></span>
+            <span class="nav-label">Progress</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item utility-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode (D)" aria-label="Toggle Light or Dark Mode">
+          <span class="nav-icon-wrap">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5"/>
+              <path d="M12 3.5a8.5 8.5 0 0 1 0 17V3.5z" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="nav-label" id="themeLabel">Dark mode</span>
+        </button>
+
+        <button class="nav-item utility-btn" id="backupBtn" title="Save or Restore Backup" aria-label="Save backup">
+          <span class="nav-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+          </span>
+          <span class="nav-label">Save backup</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="workspace">
+      <!-- ==================== TASKS TAB ==================== -->
+      <section id="viewTasks" class="tab-view active" aria-labelledby="tasksHeading">
+        <header class="view-header">
+          <div class="header-title-group">
+            <h1 id="tasksHeading" class="page-title">Tasks</h1>
+            <p class="page-subtitle" id="tasksSubtitle">0 active &middot; 0 completed</p>
+          </div>
+
+          <div class="header-actions">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+              </svg>
+              <input type="search" id="taskSearchInput" placeholder="Search tasks..." aria-label="Search tasks" />
+            </div>
+            <button class="btn btn-primary" id="addTaskTopBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Add task</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="tasks-toolbar">
+          <div class="chip-group" role="tablist" aria-label="Filter tasks by status">
+            <button class="filter-chip active" data-status-filter="all">All</button>
+            <button class="filter-chip" data-status-filter="active">Active</button>
+            <button class="filter-chip" data-status-filter="completed">Completed</button>
+          </div>
+
+          <div class="toolbar-right">
+            <select id="priorityFilterSelect" class="compact-select" aria-label="Filter by priority">
+              <option value="all">All priorities</option>
+              <option value="critical">Really Important</option>
+              <option value="high">Important</option>
+              <option value="medium">Normal</option>
+              <option value="low">Low Priority</option>
+            </select>
+
+            <select id="sortSelect" class="compact-select" aria-label="Sort tasks">
+              <option value="created-desc">Newest first</option>
+              <option value="due-asc">Due date</option>
+              <option value="priority-desc">Priority</option>
+              <option value="title-asc">Name A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tasks-scroll-area">
+          <!-- Empty state matching wireframe Page 2 -->
+          <div class="term-switch">
+            <button type="button" class="btn active" data-term="short">Short-term</button>
+            <button type="button" class="btn" data-term="long">Long-term</button>
+          </div>
+          <div id="tasksEmptyState" class="empty-state">
+            <svg class="empty-plane-svg" viewBox="0 0 320 220" fill="none" aria-hidden="true">
+              <path d="M 152 104 C 206 130, 178 190, 128 176 C 88 164, 96 118, 134 118 C 194 118, 250 156, 286 210"
+                    stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="9 9" opacity="0.38"/>
+              <g class="plane-float">
+                <path d="M 38 38 L 194 64 L 138 92 L 118 134 L 106 86 Z"
+                      fill="var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" opacity="0.72"/>
+                <path d="M 38 38 L 138 92 L 118 134 Z" fill="currentColor" opacity="0.08"/>
+                <line x1="38" y1="38" x2="138" y2="92" stroke="currentColor" stroke-width="2" opacity="0.45"/>
+              </g>
+            </svg>
+            <h2 class="empty-title">This space so empty~</h2>
+            <p class="empty-desc">Add some entries to fill it up! Press the arrow tab on the right to draw a sticky note.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="emptyDrawBtn">Draw a sticky note</button>
+              <button class="btn btn-ghost" id="emptyLoadDemoBtn">Load example tasks</button>
+            </div>
+            <div class="arrow-hint-callout">
+              <span>Press this arrow to &ldquo;draw a sticky note&rdquo;</span>
+              <svg viewBox="0 0 80 28" fill="none" aria-hidden="true">
+                <path d="M4 18 C28 22, 48 16, 72 12" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+                <path d="M64 6 L74 12 L66 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div id="tasksFilteredEmpty" class="filtered-empty" hidden>
+            <p>No tasks match your current filter.</p>
+            <button class="btn btn-ghost btn-sm" id="clearFiltersBtn">Clear filters</button>
+          </div>
+
+          <div id="tasksGrid" class="tasks-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCHEDULE TAB ==================== -->
+      <section id="viewSchedule" class="tab-view" aria-labelledby="scheduleHeading" hidden>
+        <div class="schedule-layout">
+          <div class="schedule-main">
+            <header class="schedule-topbar">
+              <div class="segmented-pill" role="tablist" aria-label="Schedule view granularity">
+                <div class="pill-indicator" id="schedulePillIndicator"></div>
+                <button class="pill-btn active" data-sched-view="daily" role="tab" aria-selected="true">Daily</button>
+                <button class="pill-btn" data-sched-view="weekly" role="tab" aria-selected="false">Weekly</button>
+                <button class="pill-btn" data-sched-view="monthly" role="tab" aria-selected="false">Monthly</button>
+              </div>
+
+              <div class="date-nav-bar">
+                <button class="icon-btn" id="schedPrevBtn" title="Previous" aria-label="Previous period">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button class="btn btn-ghost btn-sm today-btn" id="schedTodayBtn">Today</button>
+                <button class="icon-btn" id="schedNextBtn" title="Next" aria-label="Next period">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <h1 id="scheduleHeading" class="date-heading">Today</h1>
+              </div>
+
+              <span class="subtle-hint" id="scheduleHint">Drag tiles onto timeline &middot; Resize edges for duration</span>
+            </header>
+
+            <div class="schedule-canvas" id="scheduleCanvas"></div>
+          </div>
+
+          <!-- Collapsible Right-Side Task Drawer (PDF Pages 6–8) -->
+          <aside class="task-drawer open" id="taskDrawer" aria-label="Available task tiles">
+            <button class="drawer-toggle-tab" id="drawerToggleBtn" title="Toggle task drawer" aria-label="Collapse or expand task drawer" aria-expanded="true">
+              <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+
+            <div class="drawer-inner">
+              <div class="drawer-header">
+                <div class="drawer-title-row">
+                  <h2>Task Tiles</h2>
+                  <button class="icon-btn btn-xs" id="drawerAddTaskBtn" title="Create new sticky note" aria-label="Create new sticky note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                </div>
+                <div class="drawer-filter-row">
+                  <button class="drawer-filter-btn active" data-drawer-filter="unscheduled">Unscheduled</button>
+                  <button class="drawer-filter-btn" data-drawer-filter="all">All active</button>
+                </div>
+              </div>
+
+              <div class="drawer-drop-banner" id="drawerDropBanner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                <span>Drop here to unschedule</span>
+              </div>
+
+              <div class="drawer-list" id="drawerList"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== OVERVIEW TAB (READ-ONLY) ==================== -->
+      <section id="viewOverview" class="tab-view" aria-labelledby="overviewHeading" hidden>
+        <header class="view-header overview-header">
+          <div class="header-title-group">
+            <div class="title-with-badge">
+              <h1 id="overviewHeading" class="page-title">Schedule Overview</h1>
+              <span class="readonly-pill" title="Overview is strictly view-only">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+                Read-only
+              </span>
+            </div>
+            <p class="page-subtitle" id="overviewDateSubtitle">Today</p>
+          </div>
+
+          <div class="overview-controls">
+            <div class="segmented-pill" role="tablist" aria-label="Overview granularity">
+              <div class="pill-indicator" id="overviewPillIndicator"></div>
+              <button class="pill-btn active" data-ov-view="daily" role="tab" aria-selected="true">Daily</button>
+              <button class="pill-btn" data-ov-view="weekly" role="tab" aria-selected="false">Weekly</button>
+              <button class="pill-btn" data-ov-view="monthly" role="tab" aria-selected="false">Monthly</button>
+            </div>
+
+            <div class="date-nav-bar">
+              <button class="icon-btn" id="ovPrevBtn" title="Previous" aria-label="Previous period">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button class="btn btn-ghost btn-sm today-btn" id="ovTodayBtn">Today</button>
+              <button class="icon-btn" id="ovNextBtn" title="Next" aria-label="Next period">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="overview-stats" id="overviewStats"></div>
+        <div class="overview-canvas" id="overviewCanvas"></div>
+      </section>
+      <section id="viewProgress" class="tab-view" hidden>
+        <header class="view-header"><h1 class="page-title">Progress</h1></header>
+        <div id="progressBody" class="progress-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Right-Edge Floating Arrow Tab to Draw Sticky Note (PDF Page 2) -->
+  <button id="stickyArrowFab" class="sticky-arrow-fab" title="Draw a sticky note (N)" aria-label="Draw a new sticky note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    <span class="fab-label">New sticky note</span>
+  </button>
+
+  <!-- ==================== MODALS (outside #appShell for frosted blur) ==================== -->
+
+  <!-- 1. Create / Edit Sticky Note Modal (PDF Pages 3 & 4) -->
+  <div id="taskModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" hidden>
+    <div class="modal-card sticky-modal-card" id="taskModalCard">
+      <div class="modal-top-bar">
+        <span class="modal-eyebrow" id="taskModalTitle">Draw a sticky note</span>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="taskModalBackdrop" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="taskForm" class="sticky-form" novalidate>
+        <input type="hidden" id="editingTaskId" />
+
+        <div class="field-group field-full">
+          <label class="sr-only" for="taskTitleInput">Name of task</label>
+          <input type="text" id="taskTitleInput" class="wire-input wire-title-input" placeholder="Name of task (e.g., Review for chemistry test)" maxlength="120" required />
+        </div>
+
+        <div class="field-group field-full">
+          <label for="taskTypeSelect">Task type</label>
+          <select id="taskTypeSelect" class="wire-input"><option value="short">Short-term</option><option value="long">Long-term</option></select>
+        </div>
+        <div class="field-group field-full" id="subField" hidden>
+          <label for="taskSubInput">Subtasks (one per line)</label>
+          <textarea id="taskSubInput" class="wire-input" rows="4"></textarea>
+          <button type="button" class="btn" id="stagesBtn">Add project stages</button>
+        </div>
+
+        <div class="sticky-form-grid">
+          <!-- Left: Description -->
+          <div class="field-group field-desc">
+            <label class="sr-only" for="taskDescInput">Description of task</label>
+            <textarea id="taskDescInput" class="wire-input wire-textarea" placeholder="Description of task&#10;&#10;Chemistry is on chapters 4–6, focus on stoichiometry and gas laws..." rows="8"></textarea>
+          </div>
+
+          <!-- Right: Date, Priority, Color Wheel, Confirm -->
+          <div class="sticky-form-right">
+            <div class="field-group">
+              <label class="field-mini-label" for="taskDateInput">Due Date (DD/MM/YY)</label>
+              <div class="date-field-wrap">
+                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="3"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span id="taskDateDisplay" class="date-display-text">DD/MM/YY</span>
+                <input type="date" id="taskDateInput" class="native-date-overlay" aria-label="Due Date" />
+                <button type="button" class="clear-date-btn" id="clearDateBtn" title="Clear date" aria-label="Clear date" hidden>&times;</button>
+              </div>
+              <div class="quick-dates">
+                <button type="button" class="mini-pill" data-quick-date="today">Today</button>
+                <button type="button" class="mini-pill" data-quick-date="tomorrow">Tomorrow</button>
+                <button type="button" class="mini-pill" data-quick-date="nextweek">Next week</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-mini-label" for="taskPrioritySelect">Priority level</label>
+              <div class="select-wrap">
+                <select id="taskPrioritySelect" class="wire-input wire-select">
+                  <option value="critical">&#9888; REALLY IMPORTANT</option>
+                  <option value="high">&#9873; IMPORTANT</option>
+                  <option value="medium" selected>&#9679; NORMAL</option>
+                  <option value="low">&mdash; LOW PRIORITY</option>
+                </select>
+                <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+
+            <div class="color-wheel-row">
+              <div class="color-wheel-copy">
+                <span class="color-wheel-label">Pick Color of note</span>
+                <div class="custom-color-wrap">
+                  <span id="colorPreviewName" class="color-hex-label">#CBD5E1</span>
+                  <label class="custom-color-btn" title="Pick any custom hex color">
+                    <input type="color" id="customColorInput" value="#CBD5E1" />
+                    <span>Custom</span>
+                  </label>
+                </div>
+              </div>
+              <div id="colorWheelMount" class="color-wheel-mount" role="radiogroup" aria-label="Note color wheel"></div>
+            </div>
+
+            <div class="modal-confirm-row">
+              <button type="button" class="btn btn-danger-ghost" id="modalDeleteTaskBtn" hidden>Delete</button>
+              <div class="modal-confirm-right">
+                <button type="button" class="btn btn-ghost" data-close-modal="taskModalBackdrop">Cancel</button>
+                <button type="submit" class="btn btn-confirm" id="taskConfirmBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Confirm</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Quick Edit Scheduled Block Modal -->
+  <div id="blockModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="blockModalTitle" hidden>
+    <div class="modal-card compact-modal-card">
+      <div class="modal-top-bar">
+        <span class="modal-eyebrow" id="blockModalTitle">Scheduled block</span>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="blockModalBackdrop" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="blockModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 3. Read-Only Overview Detail Modal -->
+  <div id="overviewModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="overviewModalTitle" hidden>
+    <div class="modal-card compact-modal-card">
+      <div class="modal-top-bar">
+        <span class="modal-eyebrow" id="overviewModalTitle">Task details &middot; Read-only</span>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="overviewModalBackdrop" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="overviewModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 4. Save Backup & Data Modal -->
+  <div id="backupModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle" hidden>
+    <div class="modal-card compact-modal-card">
+      <div class="modal-top-bar">
+        <span class="modal-eyebrow" id="backupModalTitle">Backup &amp; Data</span>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="backupModalBackdrop" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <p class="backup-summary" id="backupSummary">Your tasks and schedule are auto-saved in this browser&rsquo;s local storage.</p>
+
+      <div class="backup-actions-list">
+        <button class="backup-action-tile" id="exportJsonBtn">
+          <span class="ba-icon accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </span>
+          <span class="ba-text">
+            <strong>Save JSON Backup</strong>
+            <small>Download tasks, schedule blocks &amp; theme as a .json file</small>
+          </span>
+        </button>
+
+        <label class="backup-action-tile" tabindex="0">
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+          <span class="ba-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span class="ba-text">
+            <strong>Restore from Backup</strong>
+            <small>Import a previously saved .json backup file</small>
+          </span>
+        </label>
+
+        <button class="backup-action-tile" id="exportIcsBtn">
+          <span class="ba-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <span class="ba-text">
+            <strong>Export Calendar (.ics)</strong>
+            <small>Open scheduled blocks in Outlook, Apple, or Google Calendar</small>
+          </span>
+        </button>
+
+        <button class="backup-action-tile" id="loadDemoDataBtn">
+          <span class="ba-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9 12 2"/></svg>
+          </span>
+          <span class="ba-text">
+            <strong>Load Example Tasks</strong>
+            <small>Add sample sticky notes (incl. Chemistry review) to test dragging</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="backup-footer">
+        <button class="btn btn-danger-ghost btn-sm" id="resetAllDataBtn">Reset all data</button>
+        <button class="btn btn-ghost btn-sm" data-close-modal="backupModalBackdrop">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Day Summary Modal (for Monthly view click) -->
+  <div id="dayModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle" hidden>
+    <div class="modal-card compact-modal-card">
+      <div class="modal-top-bar">
+        <span class="modal-eyebrow" id="dayModalTitle">Day Schedule</span>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="dayModalBackdrop" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="dayModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating Figma-style Tooltip while Dragging / Resizing on Timeline (PDF Page 8) -->
+  <div id="resizeTooltip" class="resize-tooltip" hidden></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
