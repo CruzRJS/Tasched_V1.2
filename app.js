@@ -647,9 +647,9 @@
       return `<div class="prog-card"><div class="prog-head"><span>${escapeHtml(t.title)}</span><small>${note}</small></div>${barHtml(percentOf(t))}</div>`;
     };
     $('progressBody').innerHTML =
-      (long.length ? `<div class="prog-card"><div class="prog-head"><span>All long-term projects</span><small>average</small></div>${barHtml(avg)}</div>` : '') +
-      `<h2>Long-term</h2>${long.map(row).join('') || '<p>No long-term projects yet.</p>'}` +
-      `<h2>Short-term</h2>${short.map(row).join('') || '<p>No short-term tasks yet.</p>'}`;
+      (long.length ? `<div class="prog-card"><div class="prog-head"><span>All complex tasks</span><small>average</small></div>${barHtml(avg)}</div>` : '') +
+      `<h2>Complex</h2>${long.map(row).join('') || '<p>No complex tasks yet.</p>'}` +
+      `<h2>Simple</h2>${short.map(row).join('') || '<p>No simple tasks yet.</p>'}`;
   }
 
   function getAllFilteredTasks() {
